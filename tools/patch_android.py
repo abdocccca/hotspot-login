@@ -38,3 +38,5 @@ for d, _, fs in os.walk(kt_dir):
 dest = os.path.join(kt_dir, 'com/abdo/hotspotlogin')
 os.makedirs(dest, exist_ok=True)
 shutil.copy('android_patch/MainActivity.kt', os.path.join(dest, 'MainActivity.kt'))
+
+shutil.rmtree("test", ignore_errors=True)  # default widget test references MyApp
