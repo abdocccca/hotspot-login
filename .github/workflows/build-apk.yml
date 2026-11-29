@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -29,3 +31,11 @@ jobs:
         with:
           name: hotspot-login-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Publish stable release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk hotspot-login.apk
+          gh release delete latest-apk --yes --cleanup-tag || true
+          gh release create latest-apk hotspot-login.apk --title "Hotspot Login (latest)" --notes "versionCode: ${{ github.run_number }}"
