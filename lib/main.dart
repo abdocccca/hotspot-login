@@ -31,7 +31,7 @@ class Home extends StatefulWidget {
   State<Home> createState() => _HomeState();
 }
 
-class _HomeState extends State<Home> {
+class _HomeState extends State<Home> with WidgetsBindingObserver {
   final _s = const FlutterSecureStorage();
   final _u = TextEditingController(), _p = TextEditingController(), _g = TextEditingController(text: '10.0.0.1');
   String msg = '';
@@ -44,30 +44,53 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
-    _t = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
+    _start();
+  }
+
+  // Light on battery and CPU: poll only while the app is on screen.
+  void _start() {
+    _t?.cancel();
+    _t = Timer.periodic(const Duration(seconds: 45), (_) => _tick());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _start();
+      _tick();
+    } else {
+      _t?.cancel();
+      _t = null;
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _t?.cancel();
     super.dispose();
   }
 
   Future<void> _load() async {
-    _u.text = await _s.read(key: 'u') ?? '';
-    _p.text = await _s.read(key: 'p') ?? '';
-    _g.text = await _s.read(key: 'g') ?? '10.0.0.1';
-    auto = (await _s.read(key: 'auto')) != '0';
+    try {
+      _u.text = await _s.read(key: 'u') ?? '';
+      _p.text = await _s.read(key: 'p') ?? '';
+      _g.text = await _s.read(key: 'g') ?? '10.0.0.1';
+      auto = (await _s.read(key: 'auto')) != '0';
+    } catch (_) {}
     setState(() {});
     _tick();
   }
 
   Future<void> _save() async {
-    await _s.write(key: 'u', value: _u.text.trim());
-    await _s.write(key: 'p', value: _p.text);
-    await _s.write(key: 'g', value: _g.text.trim());
-    await _s.write(key: 'auto', value: auto ? '1' : '0');
+    try {
+      await _s.write(key: 'u', value: _u.text.trim());
+      await _s.write(key: 'p', value: _p.text);
+      await _s.write(key: 'g', value: _g.text.trim());
+      await _s.write(key: 'auto', value: auto ? '1' : '0');
+    } catch (_) {}
   }
 
   Future<void> _tick() async {
