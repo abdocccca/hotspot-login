@@ -27,7 +27,8 @@ s = s.replace('buildTypes {', '''signingConfigs {
         }
     }
     buildTypes {''', 1)
-s = s.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = signingConfigs.getByName("release")')
+s = s.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = signingConfigs.getByName("release")\n            isMinifyEnabled = true\n            isShrinkResources = true\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")')
+shutil.copy('android_patch/proguard-rules.pro', os.path.join(root, 'app/proguard-rules.pro'))
 open(g, 'w').write(s)
 # MainActivity in the right package folder
 kt_dir = os.path.join(root, 'app/src/main/kotlin')
